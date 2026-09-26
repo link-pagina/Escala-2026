@@ -86,7 +86,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-3 md:gap-4">
                 <div class="flex items-center bg-black rounded-2xl overflow-hidden px-2 py-1 border border-yellow-500/30 shadow-2xl">
                     <button id="prevMonthBtn" class="p-2 hover:bg-yellow-500/10 rounded-xl transition-colors text-yellow-500/50 hover:text-yellow-500">
                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
@@ -98,6 +98,11 @@
                         <i data-lucide="chevron-right" class="w-5 h-5"></i>
                     </button>
                 </div>
+
+                <button id="openReportModalBtn" class="bg-black text-yellow-500 border border-yellow-500/40 hover:bg-yellow-500 hover:text-black font-black px-5 py-3 rounded-2xl flex items-center gap-2 shadow-[0_0_15px_rgba(234,179,8,0.15)] transition-all active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    Relatório
+                </button>
 
                 <button id="openModalBtn" class="bg-yellow-500 text-black font-black px-6 py-3 rounded-2xl flex items-center gap-2 shadow-[0_0_20px_rgba(234,179,8,0.3)] hover:bg-yellow-400 transition-all active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest">
                     <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -252,6 +257,126 @@ service cloud.firestore {
         </div>
     </div>
 
+    <!-- Report Modal -->
+    <div id="reportModal" class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl animate-fade-in" hidden>
+        <div class="bg-zinc-900 w-full max-w-2xl rounded-[36px] shadow-[0_0_60px_rgba(0,0,0,0.8)] overflow-hidden animate-zoom-in border border-yellow-500/30 flex flex-col max-h-[92vh]">
+            <!-- Header -->
+            <div class="bg-yellow-500 px-6 sm:px-8 py-5 flex items-center justify-between text-black shrink-0">
+                <div class="flex items-center gap-3.5">
+                    <div class="p-2.5 bg-black/10 rounded-2xl">
+                        <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black uppercase tracking-tighter leading-tight">Relatório de Escala</h2>
+                        <p class="text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">Frequência Mensal de Voluntários</p>
+                    </div>
+                </div>
+                <button id="closeReportModalBtn" class="p-2 hover:bg-black/10 rounded-xl transition-colors" title="Fechar">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content (Scrollable) -->
+            <div class="p-6 sm:p-8 space-y-6 overflow-y-auto custom-scrollbar flex-1">
+                
+                <!-- Month Selector inside Report -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-black p-3.5 rounded-2xl border border-white/5">
+                    <div class="flex items-center justify-between sm:justify-start gap-2 flex-1">
+                        <button id="prevReportMonthBtn" class="p-2 hover:bg-yellow-500/10 rounded-xl transition-colors text-yellow-500/60 hover:text-yellow-500" title="Mês Anterior">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        
+                        <div class="flex-1 text-center">
+                            <select id="reportMonthSelect" class="bg-black text-yellow-500 font-black text-sm uppercase tracking-widest outline-none cursor-pointer py-1.5 px-3 border border-yellow-500/30 rounded-xl text-center hover:border-yellow-500 transition-colors">
+                                <option value="0" class="bg-black text-yellow-500">Janeiro 2026</option>
+                                <option value="1" class="bg-black text-yellow-500">Fevereiro 2026</option>
+                                <option value="2" class="bg-black text-yellow-500">Março 2026</option>
+                                <option value="3" class="bg-black text-yellow-500">Abril 2026</option>
+                                <option value="4" class="bg-black text-yellow-500">Maio 2026</option>
+                                <option value="5" class="bg-black text-yellow-500">Junho 2026</option>
+                                <option value="6" class="bg-black text-yellow-500">Julho 2026</option>
+                                <option value="7" class="bg-black text-yellow-500">Agosto 2026</option>
+                                <option value="8" class="bg-black text-yellow-500">Setembro 2026</option>
+                                <option value="9" class="bg-black text-yellow-500">Outubro 2026</option>
+                                <option value="10" class="bg-black text-yellow-500">Novembro 2026</option>
+                                <option value="11" class="bg-black text-yellow-500">Dezembro 2026</option>
+                            </select>
+                        </div>
+
+                        <button id="nextReportMonthBtn" class="p-2 hover:bg-yellow-500/10 rounded-xl transition-colors text-yellow-500/60 hover:text-yellow-500" title="Próximo Mês">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <button id="copyReportBtn" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-yellow-500/10 hover:bg-yellow-500 text-yellow-500 hover:text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all border border-yellow-500/30 whitespace-nowrap active:scale-95 shadow-sm" title="Copiar resumo para compartilhar">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Copiar Resumo</span>
+                    </button>
+                </div>
+
+                <!-- KPI Metric Cards -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-black p-4 rounded-2xl border border-white/5 text-center">
+                        <p class="text-[10px] font-black uppercase tracking-wider text-zinc-500">Serviram no Mês</p>
+                        <p id="reportActiveCount" class="text-2xl sm:text-3xl font-black text-yellow-500 mt-1">0</p>
+                        <p class="text-[9px] text-zinc-600 font-bold uppercase mt-0.5">Voluntários</p>
+                    </div>
+                    <div class="bg-black p-4 rounded-2xl border border-white/5 text-center">
+                        <p class="text-[10px] font-black uppercase tracking-wider text-zinc-500">Total de Escalas</p>
+                        <p id="reportTotalSlotsCount" class="text-2xl sm:text-3xl font-black text-yellow-500 mt-1">0</p>
+                        <p class="text-[9px] text-zinc-600 font-bold uppercase mt-0.5">Turnos Servidos</p>
+                    </div>
+                    <div class="bg-black p-4 rounded-2xl border border-white/5 text-center">
+                        <p class="text-[10px] font-black uppercase tracking-wider text-zinc-500">Cadastrados</p>
+                        <p id="reportTotalRegisteredCount" class="text-2xl sm:text-3xl font-black text-zinc-400 mt-1">0</p>
+                        <p class="text-[9px] text-zinc-600 font-bold uppercase mt-0.5">Total no Sistema</p>
+                    </div>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="space-y-3">
+                    <div class="flex p-1 bg-black rounded-2xl border border-white/5">
+                        <button id="reportFilterActive" class="flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all">Quem Serviu (<span id="filterActiveBadge">0</span>)</button>
+                        <button id="reportFilterAll" class="flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all">Todos (<span id="filterAllBadge">0</span>)</button>
+                        <button id="reportFilterInactive" class="flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all">Não Serviram (<span id="filterInactiveBadge">0</span>)</button>
+                    </div>
+
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-yellow-500/40"></i>
+                        <input
+                            id="reportSearchInput"
+                            type="text"
+                            placeholder="Buscar pessoa pelo nome..."
+                            class="w-full pl-11 pr-4 py-3 bg-black border border-white/10 rounded-2xl outline-none focus:border-yellow-500/50 text-yellow-500 text-sm font-bold placeholder:text-zinc-700 transition-all"
+                        />
+                    </div>
+                </div>
+
+                <!-- Volunteer List in Report -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between px-2 text-[10px] font-black uppercase tracking-[0.25em] text-zinc-600">
+                        <span>Pessoa / Escalas</span>
+                        <span>Vezes Servidas</span>
+                    </div>
+                    <div id="reportVolunteersList" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1.5 custom-scrollbar">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-black/60 px-6 sm:px-8 py-4 border-t border-white/5 flex items-center justify-between shrink-0">
+                <span id="reportMonthSummaryText" class="text-[11px] font-bold text-zinc-500 uppercase tracking-widest">
+                    Setembro de 2026
+                </span>
+                <button id="closeReportFooterBtn" class="bg-zinc-800 hover:bg-zinc-700 text-yellow-500 px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
@@ -306,7 +431,11 @@ service cloud.firestore {
             volunteerSlots: {},
             volunteersList: [],
             loading: true,
-            isModalOpen: false
+            isModalOpen: false,
+            isReportModalOpen: false,
+            reportMonth: new Date().getMonth(),
+            reportFilter: 'active',
+            reportSearch: ''
         };
 
         // Helpers
@@ -356,6 +485,106 @@ service cloud.firestore {
             return `${dateStr}-${shiftKey}-${index}`;
         };
 
+        const getReportData = (targetMonth) => {
+            const days = getDaysForMonth(state.year, targetMonth);
+            const map = new Map();
+
+            // 1. Initialize with all registered volunteers
+            state.volunteersList.forEach(v => {
+                const trimmed = v.name.trim();
+                const key = trimmed.toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, {
+                        id: v.id,
+                        name: trimmed,
+                        count: 0,
+                        details: [],
+                        isRegistered: true
+                    });
+                }
+            });
+
+            // Keep track of visited slot keys
+            const visitedSlots = new Set();
+
+            // 2. Count from all generated days and shifts in the month
+            days.forEach(day => {
+                const dateFormatted = day.date.toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit'
+                });
+
+                day.shifts.forEach(shift => {
+                    let shiftShort = 'Noite';
+                    if (shift.type.includes('Manhã') || shift.type === 'Manhã') shiftShort = 'Manhã';
+                    else if (shift.type.includes('Tarde')) shiftShort = 'Tarde';
+                    else if (shift.type.includes('Noite') || shift.type === 'Noite') shiftShort = 'Noite';
+
+                    for (let i = 0; i < shift.slots; i++) {
+                        const slotId = getSlotId(day.date, shift.type, i);
+                        visitedSlots.add(slotId);
+                        const volunteerName = state.volunteerSlots[slotId];
+                        if (volunteerName && volunteerName.trim()) {
+                            const trimmedName = volunteerName.trim();
+                            const key = trimmedName.toLowerCase();
+                            if (!map.has(key)) {
+                                map.set(key, {
+                                    id: null,
+                                    name: trimmedName,
+                                    count: 0,
+                                    details: [],
+                                    isRegistered: false
+                                });
+                            }
+                            const item = map.get(key);
+                            item.count += 1;
+                            item.details.push({
+                                date: dateFormatted,
+                                shift: shift.type,
+                                shiftShort
+                            });
+                        }
+                    }
+                });
+            });
+
+            // 3. Fallback: Check any slots matching the target month prefix that were not visited
+            const monthStr = String(targetMonth + 1).padStart(2, '0');
+            const expectedPrefix = `${state.year}-${monthStr}-`;
+            Object.entries(state.volunteerSlots).forEach(([slotId, volunteerName]) => {
+                if (visitedSlots.has(slotId)) return;
+                if (slotId.startsWith(expectedPrefix) && volunteerName && volunteerName.trim()) {
+                    const trimmedName = volunteerName.trim();
+                    const key = trimmedName.toLowerCase();
+                    const parts = slotId.split('-');
+                    const dayPart = parts[2] || '';
+                    let shiftShort = 'Culto';
+                    if (slotId.includes('morning')) shiftShort = 'Manhã';
+                    else if (slotId.includes('afternoon')) shiftShort = 'Tarde';
+                    else if (slotId.includes('night')) shiftShort = 'Noite';
+
+                    if (!map.has(key)) {
+                        map.set(key, {
+                            id: null,
+                            name: trimmedName,
+                            count: 0,
+                            details: [],
+                            isRegistered: false
+                        });
+                    }
+                    const item = map.get(key);
+                    item.count += 1;
+                    item.details.push({
+                        date: `${dayPart}/${monthStr}`,
+                        shift: shiftShort,
+                        shiftShort
+                    });
+                }
+            });
+
+            return Array.from(map.values());
+        };
+
         // DOM Elements
         const currentMonthLabel = document.getElementById('currentMonthLabel');
         const prevMonthBtn = document.getElementById('prevMonthBtn');
@@ -369,6 +598,28 @@ service cloud.firestore {
         const daysContainer = document.getElementById('daysContainer');
         const loadingState = document.getElementById('loadingState');
         const emptyState = document.getElementById('emptyState');
+
+        // Report DOM Elements
+        const openReportModalBtn = document.getElementById('openReportModalBtn');
+        const closeReportModalBtn = document.getElementById('closeReportModalBtn');
+        const closeReportFooterBtn = document.getElementById('closeReportFooterBtn');
+        const reportModal = document.getElementById('reportModal');
+        const prevReportMonthBtn = document.getElementById('prevReportMonthBtn');
+        const nextReportMonthBtn = document.getElementById('nextReportMonthBtn');
+        const reportMonthSelect = document.getElementById('reportMonthSelect');
+        const reportVolunteersList = document.getElementById('reportVolunteersList');
+        const reportActiveCount = document.getElementById('reportActiveCount');
+        const reportTotalSlotsCount = document.getElementById('reportTotalSlotsCount');
+        const reportTotalRegisteredCount = document.getElementById('reportTotalRegisteredCount');
+        const reportFilterActive = document.getElementById('reportFilterActive');
+        const reportFilterAll = document.getElementById('reportFilterAll');
+        const reportFilterInactive = document.getElementById('reportFilterInactive');
+        const filterActiveBadge = document.getElementById('filterActiveBadge');
+        const filterAllBadge = document.getElementById('filterAllBadge');
+        const filterInactiveBadge = document.getElementById('filterInactiveBadge');
+        const reportSearchInput = document.getElementById('reportSearchInput');
+        const copyReportBtn = document.getElementById('copyReportBtn');
+        const reportMonthSummaryText = document.getElementById('reportMonthSummaryText');
 
         // Render Functions
         const render = () => {
@@ -519,8 +770,145 @@ service cloud.firestore {
                 });
             }
 
+            // Render Report Modal
+            renderReport();
+
             // Initialize Lucide Icons
             lucide.createIcons();
+        };
+
+        const renderReport = () => {
+            if (!reportModal) return;
+
+            if (state.isReportModalOpen) {
+                reportModal.hidden = false;
+            } else {
+                reportModal.hidden = true;
+                return;
+            }
+
+            const targetMonth = state.reportMonth;
+            const monthName = months[targetMonth];
+
+            if (reportMonthSelect) {
+                reportMonthSelect.value = String(targetMonth);
+            }
+            if (reportMonthSummaryText) {
+                reportMonthSummaryText.textContent = `${monthName} de ${state.year}`;
+            }
+
+            const data = getReportData(targetMonth);
+
+            // Metrics
+            const totalRegistered = state.volunteersList.length;
+            const activeVolunteers = data.filter(d => d.count > 0);
+            const totalSlots = data.reduce((sum, d) => sum + d.count, 0);
+            const inactiveVolunteers = data.filter(d => d.count === 0 && d.isRegistered);
+
+            if (reportActiveCount) reportActiveCount.textContent = activeVolunteers.length;
+            if (reportTotalSlotsCount) reportTotalSlotsCount.textContent = totalSlots;
+            if (reportTotalRegisteredCount) reportTotalRegisteredCount.textContent = totalRegistered;
+
+            if (filterActiveBadge) filterActiveBadge.textContent = activeVolunteers.length;
+            if (filterAllBadge) filterAllBadge.textContent = data.length;
+            if (filterInactiveBadge) filterInactiveBadge.textContent = inactiveVolunteers.length;
+
+            // Tab styles
+            if (reportFilterActive) {
+                if (state.reportFilter === 'active') {
+                    reportFilterActive.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
+                } else {
+                    reportFilterActive.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
+                }
+            }
+            if (reportFilterAll) {
+                if (state.reportFilter === 'all') {
+                    reportFilterAll.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
+                } else {
+                    reportFilterAll.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
+                }
+            }
+            if (reportFilterInactive) {
+                if (state.reportFilter === 'inactive') {
+                    reportFilterInactive.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
+                } else {
+                    reportFilterInactive.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
+                }
+            }
+
+            // Filtering
+            let list = data;
+            if (state.reportFilter === 'active') {
+                list = activeVolunteers;
+            } else if (state.reportFilter === 'inactive') {
+                list = inactiveVolunteers;
+            }
+
+            // Search
+            const search = (state.reportSearch || '').trim().toLowerCase();
+            if (search) {
+                list = list.filter(item => item.name.toLowerCase().includes(search));
+            }
+
+            // Sorting: highest count first, then alphabetical
+            list.sort((a, b) => {
+                if (b.count !== a.count) {
+                    return b.count - a.count;
+                }
+                return a.name.localeCompare(b.name);
+            });
+
+            // Render list
+            reportVolunteersList.innerHTML = '';
+            if (list.length === 0) {
+                let msg = `Ninguém serviu ainda no mês de ${monthName}.`;
+                if (state.reportFilter === 'inactive') {
+                    msg = `Todos os cadastrados serviram em ${monthName}!`;
+                } else if (search) {
+                    msg = `Nenhuma pessoa encontrada com o termo "${search}".`;
+                }
+                reportVolunteersList.innerHTML = `
+                    <div class="text-center py-10 bg-black/40 rounded-2xl border border-dashed border-white/5 space-y-2">
+                        <i data-lucide="user-x" class="w-8 h-8 text-yellow-500/30 mx-auto"></i>
+                        <p class="text-zinc-500 font-bold text-xs uppercase tracking-widest">${msg}</p>
+                    </div>
+                `;
+            } else {
+                list.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    const hasServed = item.count > 0;
+
+                    div.className = `flex items-center justify-between p-4 bg-black rounded-2xl border transition-all ${
+                        hasServed ? 'border-white/5 hover:border-yellow-500/30' : 'border-white/5 opacity-60 hover:opacity-100'
+                    }`;
+
+                    let detailsPreview = '';
+                    if (item.details && item.details.length > 0) {
+                        const previewStr = item.details.map(d => `${d.date} (${d.shiftShort})`).join(' • ');
+                        detailsPreview = `<p class="text-[11px] text-zinc-500 font-medium pl-8 truncate max-w-[240px] sm:max-w-md" title="${previewStr}">${previewStr}</p>`;
+                    }
+
+                    const badgeHtml = hasServed 
+                        ? `<span class="bg-yellow-500 text-black font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl uppercase tracking-wider shadow-[0_0_15px_rgba(234,179,8,0.2)] whitespace-nowrap">${item.count} ${item.count === 1 ? 'vez' : 'vezes'}</span>`
+                        : `<span class="bg-zinc-800 text-zinc-500 font-bold text-xs px-3 py-1.5 rounded-xl uppercase tracking-wider whitespace-nowrap">0 vezes</span>`;
+
+                    div.innerHTML = `
+                        <div class="flex flex-col gap-1 pr-3 min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg ${hasServed ? 'bg-yellow-500/10 text-yellow-500' : 'bg-zinc-800 text-zinc-600'} flex items-center justify-center text-xs font-black shrink-0">
+                                    ${index + 1}
+                                </span>
+                                <span class="font-bold ${hasServed ? 'text-yellow-400' : 'text-zinc-400'} text-base uppercase tracking-tight truncate">${item.name}</span>
+                            </div>
+                            ${detailsPreview}
+                        </div>
+                        <div class="shrink-0 flex items-center">
+                            ${badgeHtml}
+                        </div>
+                    `;
+                    reportVolunteersList.appendChild(div);
+                });
+            }
         };
 
         // Actions
@@ -761,6 +1149,128 @@ service cloud.firestore {
             state.isModalOpen = false;
             render();
         };
+
+        // Report Modal Event Listeners
+        if (openReportModalBtn) {
+            openReportModalBtn.onclick = () => {
+                state.reportMonth = state.currentMonth;
+                state.isReportModalOpen = true;
+                render();
+            };
+        }
+
+        if (closeReportModalBtn) {
+            closeReportModalBtn.onclick = () => {
+                state.isReportModalOpen = false;
+                render();
+            };
+        }
+
+        if (closeReportFooterBtn) {
+            closeReportFooterBtn.onclick = () => {
+                state.isReportModalOpen = false;
+                render();
+            };
+        }
+
+        if (reportModal) {
+            reportModal.onclick = (e) => {
+                if (e.target === reportModal) {
+                    state.isReportModalOpen = false;
+                    render();
+                }
+            };
+        }
+
+        if (volunteerModal) {
+            volunteerModal.onclick = (e) => {
+                if (e.target === volunteerModal) {
+                    state.isModalOpen = false;
+                    render();
+                }
+            };
+        }
+
+        if (prevReportMonthBtn) {
+            prevReportMonthBtn.onclick = () => {
+                state.reportMonth = state.reportMonth === 0 ? 11 : state.reportMonth - 1;
+                render();
+            };
+        }
+
+        if (nextReportMonthBtn) {
+            nextReportMonthBtn.onclick = () => {
+                state.reportMonth = state.reportMonth === 11 ? 0 : state.reportMonth + 1;
+                render();
+            };
+        }
+
+        if (reportMonthSelect) {
+            reportMonthSelect.onchange = (e) => {
+                state.reportMonth = parseInt(e.target.value, 10);
+                render();
+            };
+        }
+
+        if (reportFilterActive) {
+            reportFilterActive.onclick = () => {
+                state.reportFilter = 'active';
+                render();
+            };
+        }
+
+        if (reportFilterAll) {
+            reportFilterAll.onclick = () => {
+                state.reportFilter = 'all';
+                render();
+            };
+        }
+
+        if (reportFilterInactive) {
+            reportFilterInactive.onclick = () => {
+                state.reportFilter = 'inactive';
+                render();
+            };
+        }
+
+        if (reportSearchInput) {
+            reportSearchInput.oninput = (e) => {
+                state.reportSearch = e.target.value;
+                renderReport();
+                lucide.createIcons();
+            };
+        }
+
+        if (copyReportBtn) {
+            copyReportBtn.onclick = () => {
+                const targetMonth = state.reportMonth;
+                const monthName = months[targetMonth];
+                const data = getReportData(targetMonth);
+                const activeVolunteers = data.filter(d => d.count > 0).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+                const totalSlots = data.reduce((sum, d) => sum + d.count, 0);
+
+                let text = `📊 *ESCALA 2026 - RELATÓRIO DE ${monthName.toUpperCase()}*\n`;
+                text += `👥 Pessoas que serviram: ${activeVolunteers.length}\n`;
+                text += `📌 Total de escalas: ${totalSlots}\n\n`;
+
+                if (activeVolunteers.length === 0) {
+                    text += `Nenhum voluntário escalado neste mês.\n`;
+                } else {
+                    activeVolunteers.forEach((v, idx) => {
+                        const shiftsText = v.details && v.details.length > 0
+                            ? ` (${v.details.map(d => `${d.date} ${d.shiftShort}`).join(', ')})`
+                            : '';
+                        text += `${idx + 1}. *${v.name}* — ${v.count} ${v.count === 1 ? 'vez' : 'vezes'}${shiftsText}\n`;
+                    });
+                }
+
+                navigator.clipboard.writeText(text).then(() => {
+                    alert(`Relatório de ${monthName} copiado com sucesso!`);
+                }).catch(() => {
+                    alert("Não foi possível copiar para a área de transferência.");
+                });
+            };
+        }
 
         addVolunteerForm.onsubmit = async (e) => {
             e.preventDefault();
