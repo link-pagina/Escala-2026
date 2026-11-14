@@ -69,6 +69,29 @@
             color: #FACC15;
             font-family: 'Quicksand', sans-serif;
         }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding-bottom: 0 !important;
+            }
+            header, .no-print {
+                display: none !important;
+            }
+            #reportPage, #reportPage .bg-zinc-900, #reportPage .bg-black {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                border-color: #d4d4d8 !important;
+                box-shadow: none !important;
+            }
+            #reportPage .text-yellow-500, #reportPage .text-yellow-400 {
+                color: #000000 !important;
+            }
+            #reportPage .bg-yellow-500 {
+                background-color: #e4e4e7 !important;
+                color: #000000 !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen bg-black text-yellow-400 pb-24">
@@ -76,7 +99,7 @@
     <!-- Header -->
     <header class="bg-zinc-900/80 backdrop-blur-md text-yellow-500 px-4 py-6 md:px-12 sticky top-0 z-50 border-b border-yellow-500/20">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="flex items-center gap-4">
+            <button id="brandHomeBtn" type="button" class="flex items-center gap-4 text-left hover:opacity-90 transition-opacity cursor-pointer">
                 <div class="p-3 bg-yellow-500/10 rounded-2xl border border-yellow-500/20">
                     <i data-lucide="users" class="w-8 h-8 text-yellow-500"></i>
                 </div>
@@ -84,10 +107,10 @@
                     <h1 class="text-2xl font-black leading-tight tracking-tighter uppercase">Escala 2026</h1>
                     <p class="text-[10px] font-bold tracking-[0.2em] uppercase opacity-60">Gestão de Equipes</p>
                 </div>
-            </div>
+            </button>
 
             <div class="flex flex-wrap items-center justify-center gap-3 md:gap-4">
-                <div class="flex items-center bg-black rounded-2xl overflow-hidden px-2 py-1 border border-yellow-500/30 shadow-2xl">
+                <div id="headerMonthSelector" class="flex items-center bg-black rounded-2xl overflow-hidden px-2 py-1 border border-yellow-500/30 shadow-2xl">
                     <button id="prevMonthBtn" class="p-2 hover:bg-yellow-500/10 rounded-xl transition-colors text-yellow-500/50 hover:text-yellow-500">
                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
                     </button>
@@ -99,7 +122,12 @@
                     </button>
                 </div>
 
-                <button id="openReportModalBtn" class="bg-black text-yellow-500 border border-yellow-500/40 hover:bg-yellow-500 hover:text-black font-black px-5 py-3 rounded-2xl flex items-center gap-2 shadow-[0_0_15px_rgba(234,179,8,0.15)] transition-all active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest">
+                <button id="backToScheduleBtn" class="bg-black text-yellow-500 border border-yellow-500/30 hover:bg-yellow-500/10 font-black px-5 py-3 rounded-2xl flex items-center gap-2 transition-all active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest" hidden>
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Voltar à Escala
+                </button>
+
+                <button id="openReportPageBtn" class="bg-black text-yellow-500 border border-yellow-500/40 hover:bg-yellow-500 hover:text-black font-black px-5 py-3 rounded-2xl flex items-center gap-2 shadow-[0_0_15px_rgba(234,179,8,0.15)] transition-all active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest">
                     <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                     Relatório
                 </button>
@@ -174,6 +202,119 @@ service cloud.firestore {
             <i data-lucide="calendar" class="w-16 h-16 text-yellow-500/10 mx-auto mb-6"></i>
             <p class="text-yellow-500/30 font-black uppercase tracking-widest text-sm">Sem escala para este período.</p>
         </div>
+
+        <!-- Dedicated Reports Page -->
+        <section id="reportPage" class="space-y-8 animate-fade-in" hidden>
+            <!-- Page Banner -->
+            <div class="bg-zinc-900 rounded-[36px] border border-yellow-500/20 shadow-2xl overflow-hidden">
+                <div class="bg-yellow-500 px-6 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-black">
+                    <div class="flex items-center gap-4">
+                        <div class="p-3 bg-black/10 rounded-2xl">
+                            <i data-lucide="bar-chart-3" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h2 id="reportPageTitle" class="text-2xl font-black uppercase tracking-tighter leading-tight">Relatório de Setembro 2026</h2>
+                            <p class="text-[11px] font-bold tracking-[0.2em] uppercase opacity-75">Frequência Mensal Atualizada em Tempo Real</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 no-print">
+                        <button id="copyReportBtn" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-black text-yellow-500 hover:bg-zinc-900 font-black text-xs uppercase tracking-wider rounded-xl transition-all active:scale-95 shadow-md whitespace-nowrap">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span id="copyReportBtnLabel">Copiar Resumo</span>
+                        </button>
+                        <button id="printReportBtn" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-black/10 hover:bg-black/20 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all active:scale-95 whitespace-nowrap" title="Imprimir relatório">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Imprimir</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Month Navigator & Quick Pills -->
+                <div class="p-6 sm:p-8 space-y-5 no-print">
+                    <div class="flex items-center justify-between gap-3 bg-black p-3 rounded-2xl border border-white/5">
+                        <button id="prevReportMonthBtn" class="p-2.5 hover:bg-yellow-500/10 rounded-xl transition-colors text-yellow-500/60 hover:text-yellow-500" title="Mês Anterior">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        
+                        <select id="reportMonthSelect" class="bg-black text-yellow-500 font-black text-base uppercase tracking-widest outline-none cursor-pointer py-2 px-5 border border-yellow-500/30 rounded-xl text-center hover:border-yellow-500 transition-colors">
+                            <option value="0" class="bg-black text-yellow-500">Janeiro 2026</option>
+                            <option value="1" class="bg-black text-yellow-500">Fevereiro 2026</option>
+                            <option value="2" class="bg-black text-yellow-500">Março 2026</option>
+                            <option value="3" class="bg-black text-yellow-500">Abril 2026</option>
+                            <option value="4" class="bg-black text-yellow-500">Maio 2026</option>
+                            <option value="5" class="bg-black text-yellow-500">Junho 2026</option>
+                            <option value="6" class="bg-black text-yellow-500">Julho 2026</option>
+                            <option value="7" class="bg-black text-yellow-500">Agosto 2026</option>
+                            <option value="8" class="bg-black text-yellow-500">Setembro 2026</option>
+                            <option value="9" class="bg-black text-yellow-500">Outubro 2026</option>
+                            <option value="10" class="bg-black text-yellow-500">Novembro 2026</option>
+                            <option value="11" class="bg-black text-yellow-500">Dezembro 2026</option>
+                        </select>
+
+                        <button id="nextReportMonthBtn" class="p-2.5 hover:bg-yellow-500/10 rounded-xl transition-colors text-yellow-500/60 hover:text-yellow-500" title="Próximo Mês">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Quick Month Switcher Pills (All 12 Months) -->
+                    <div id="reportMonthPills" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-12 gap-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Metric Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-zinc-900 p-6 rounded-[28px] border border-white/5 text-center shadow-xl">
+                    <p class="text-[11px] font-black uppercase tracking-widest text-zinc-500">Serviram no Mês</p>
+                    <p id="reportActiveCount" class="text-4xl font-black text-yellow-500 mt-2">0</p>
+                    <p class="text-[10px] text-zinc-600 font-bold uppercase mt-1 tracking-wider">Voluntários Ativos</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-[28px] border border-white/5 text-center shadow-xl">
+                    <p class="text-[11px] font-black uppercase tracking-widest text-zinc-500">Total de Escalas</p>
+                    <p id="reportTotalSlotsCount" class="text-4xl font-black text-yellow-500 mt-2">0</p>
+                    <p class="text-[10px] text-zinc-600 font-bold uppercase mt-1 tracking-wider">Turnos Preenchidos</p>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-[28px] border border-white/5 text-center shadow-xl">
+                    <p class="text-[11px] font-black uppercase tracking-widest text-zinc-500">Cadastrados</p>
+                    <p id="reportTotalRegisteredCount" class="text-4xl font-black text-zinc-300 mt-2">0</p>
+                    <p class="text-[10px] text-zinc-600 font-bold uppercase mt-1 tracking-wider">Total no Sistema</p>
+                </div>
+            </div>
+
+            <!-- List & Filters Card -->
+            <div class="bg-zinc-900 rounded-[36px] border border-white/5 p-6 sm:p-8 space-y-6 shadow-2xl">
+                <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between no-print">
+                    <div class="flex p-1.5 bg-black rounded-2xl border border-white/5 flex-1">
+                        <button id="reportFilterActive" class="flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all">Quem Serviu (<span id="filterActiveBadge">0</span>)</button>
+                        <button id="reportFilterAll" class="flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all">Todos (<span id="filterAllBadge">0</span>)</button>
+                        <button id="reportFilterInactive" class="flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all">Não Serviram (<span id="filterInactiveBadge">0</span>)</button>
+                    </div>
+
+                    <div class="relative md:w-72">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-yellow-500/40"></i>
+                        <input
+                            id="reportSearchInput"
+                            type="text"
+                            placeholder="Buscar pessoa..."
+                            class="w-full pl-11 pr-4 py-3 bg-black border border-white/10 rounded-2xl outline-none focus:border-yellow-500/50 text-yellow-500 text-sm font-bold placeholder:text-zinc-700 transition-all"
+                        />
+                    </div>
+                </div>
+
+                <!-- Column Headers -->
+                <div class="flex items-center justify-between px-3 text-[11px] font-black uppercase tracking-[0.25em] text-zinc-500 border-b border-white/5 pb-3">
+                    <span>Voluntário / Datas e Turnos</span>
+                    <span>Vezes no Mês</span>
+                </div>
+
+                <!-- Full Page Volunteer Report List -->
+                <div id="reportVolunteersList" class="space-y-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Volunteer Modal -->
@@ -257,126 +398,6 @@ service cloud.firestore {
         </div>
     </div>
 
-    <!-- Report Modal -->
-    <div id="reportModal" class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl animate-fade-in" hidden>
-        <div class="bg-zinc-900 w-full max-w-2xl rounded-[36px] shadow-[0_0_60px_rgba(0,0,0,0.8)] overflow-hidden animate-zoom-in border border-yellow-500/30 flex flex-col max-h-[92vh]">
-            <!-- Header -->
-            <div class="bg-yellow-500 px-6 sm:px-8 py-5 flex items-center justify-between text-black shrink-0">
-                <div class="flex items-center gap-3.5">
-                    <div class="p-2.5 bg-black/10 rounded-2xl">
-                        <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-xl font-black uppercase tracking-tighter leading-tight">Relatório de Escala</h2>
-                        <p class="text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">Frequência Mensal de Voluntários</p>
-                    </div>
-                </div>
-                <button id="closeReportModalBtn" class="p-2 hover:bg-black/10 rounded-xl transition-colors" title="Fechar">
-                    <i data-lucide="x" class="w-6 h-6"></i>
-                </button>
-            </div>
-
-            <!-- Modal Content (Scrollable) -->
-            <div class="p-6 sm:p-8 space-y-6 overflow-y-auto custom-scrollbar flex-1">
-                
-                <!-- Month Selector inside Report -->
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-black p-3.5 rounded-2xl border border-white/5">
-                    <div class="flex items-center justify-between sm:justify-start gap-2 flex-1">
-                        <button id="prevReportMonthBtn" class="p-2 hover:bg-yellow-500/10 rounded-xl transition-colors text-yellow-500/60 hover:text-yellow-500" title="Mês Anterior">
-                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-                        </button>
-                        
-                        <div class="flex-1 text-center">
-                            <select id="reportMonthSelect" class="bg-black text-yellow-500 font-black text-sm uppercase tracking-widest outline-none cursor-pointer py-1.5 px-3 border border-yellow-500/30 rounded-xl text-center hover:border-yellow-500 transition-colors">
-                                <option value="0" class="bg-black text-yellow-500">Janeiro 2026</option>
-                                <option value="1" class="bg-black text-yellow-500">Fevereiro 2026</option>
-                                <option value="2" class="bg-black text-yellow-500">Março 2026</option>
-                                <option value="3" class="bg-black text-yellow-500">Abril 2026</option>
-                                <option value="4" class="bg-black text-yellow-500">Maio 2026</option>
-                                <option value="5" class="bg-black text-yellow-500">Junho 2026</option>
-                                <option value="6" class="bg-black text-yellow-500">Julho 2026</option>
-                                <option value="7" class="bg-black text-yellow-500">Agosto 2026</option>
-                                <option value="8" class="bg-black text-yellow-500">Setembro 2026</option>
-                                <option value="9" class="bg-black text-yellow-500">Outubro 2026</option>
-                                <option value="10" class="bg-black text-yellow-500">Novembro 2026</option>
-                                <option value="11" class="bg-black text-yellow-500">Dezembro 2026</option>
-                            </select>
-                        </div>
-
-                        <button id="nextReportMonthBtn" class="p-2 hover:bg-yellow-500/10 rounded-xl transition-colors text-yellow-500/60 hover:text-yellow-500" title="Próximo Mês">
-                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-                        </button>
-                    </div>
-
-                    <button id="copyReportBtn" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-yellow-500/10 hover:bg-yellow-500 text-yellow-500 hover:text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all border border-yellow-500/30 whitespace-nowrap active:scale-95 shadow-sm" title="Copiar resumo para compartilhar">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
-                        <span>Copiar Resumo</span>
-                    </button>
-                </div>
-
-                <!-- KPI Metric Cards -->
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="bg-black p-4 rounded-2xl border border-white/5 text-center">
-                        <p class="text-[10px] font-black uppercase tracking-wider text-zinc-500">Serviram no Mês</p>
-                        <p id="reportActiveCount" class="text-2xl sm:text-3xl font-black text-yellow-500 mt-1">0</p>
-                        <p class="text-[9px] text-zinc-600 font-bold uppercase mt-0.5">Voluntários</p>
-                    </div>
-                    <div class="bg-black p-4 rounded-2xl border border-white/5 text-center">
-                        <p class="text-[10px] font-black uppercase tracking-wider text-zinc-500">Total de Escalas</p>
-                        <p id="reportTotalSlotsCount" class="text-2xl sm:text-3xl font-black text-yellow-500 mt-1">0</p>
-                        <p class="text-[9px] text-zinc-600 font-bold uppercase mt-0.5">Turnos Servidos</p>
-                    </div>
-                    <div class="bg-black p-4 rounded-2xl border border-white/5 text-center">
-                        <p class="text-[10px] font-black uppercase tracking-wider text-zinc-500">Cadastrados</p>
-                        <p id="reportTotalRegisteredCount" class="text-2xl sm:text-3xl font-black text-zinc-400 mt-1">0</p>
-                        <p class="text-[9px] text-zinc-600 font-bold uppercase mt-0.5">Total no Sistema</p>
-                    </div>
-                </div>
-
-                <!-- Filters & Search -->
-                <div class="space-y-3">
-                    <div class="flex p-1 bg-black rounded-2xl border border-white/5">
-                        <button id="reportFilterActive" class="flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all">Quem Serviu (<span id="filterActiveBadge">0</span>)</button>
-                        <button id="reportFilterAll" class="flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all">Todos (<span id="filterAllBadge">0</span>)</button>
-                        <button id="reportFilterInactive" class="flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all">Não Serviram (<span id="filterInactiveBadge">0</span>)</button>
-                    </div>
-
-                    <div class="relative">
-                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-yellow-500/40"></i>
-                        <input
-                            id="reportSearchInput"
-                            type="text"
-                            placeholder="Buscar pessoa pelo nome..."
-                            class="w-full pl-11 pr-4 py-3 bg-black border border-white/10 rounded-2xl outline-none focus:border-yellow-500/50 text-yellow-500 text-sm font-bold placeholder:text-zinc-700 transition-all"
-                        />
-                    </div>
-                </div>
-
-                <!-- Volunteer List in Report -->
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between px-2 text-[10px] font-black uppercase tracking-[0.25em] text-zinc-600">
-                        <span>Pessoa / Escalas</span>
-                        <span>Vezes Servidas</span>
-                    </div>
-                    <div id="reportVolunteersList" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1.5 custom-scrollbar">
-                        <!-- Populated dynamically -->
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Footer -->
-            <div class="bg-black/60 px-6 sm:px-8 py-4 border-t border-white/5 flex items-center justify-between shrink-0">
-                <span id="reportMonthSummaryText" class="text-[11px] font-bold text-zinc-500 uppercase tracking-widest">
-                    Setembro de 2026
-                </span>
-                <button id="closeReportFooterBtn" class="bg-zinc-800 hover:bg-zinc-700 text-yellow-500 px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
-                    Fechar
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
@@ -432,7 +453,7 @@ service cloud.firestore {
             volunteersList: [],
             loading: true,
             isModalOpen: false,
-            isReportModalOpen: false,
+            currentPage: window.location.hash === '#relatorios' ? 'report' : 'schedule',
             reportMonth: new Date().getMonth(),
             reportFilter: 'active',
             reportSearch: ''
@@ -600,10 +621,13 @@ service cloud.firestore {
         const emptyState = document.getElementById('emptyState');
 
         // Report DOM Elements
-        const openReportModalBtn = document.getElementById('openReportModalBtn');
-        const closeReportModalBtn = document.getElementById('closeReportModalBtn');
-        const closeReportFooterBtn = document.getElementById('closeReportFooterBtn');
-        const reportModal = document.getElementById('reportModal');
+        const brandHomeBtn = document.getElementById('brandHomeBtn');
+        const headerMonthSelector = document.getElementById('headerMonthSelector');
+        const backToScheduleBtn = document.getElementById('backToScheduleBtn');
+        const openReportPageBtn = document.getElementById('openReportPageBtn');
+        const reportPage = document.getElementById('reportPage');
+        const reportPageTitle = document.getElementById('reportPageTitle');
+        const reportMonthPills = document.getElementById('reportMonthPills');
         const prevReportMonthBtn = document.getElementById('prevReportMonthBtn');
         const nextReportMonthBtn = document.getElementById('nextReportMonthBtn');
         const reportMonthSelect = document.getElementById('reportMonthSelect');
@@ -619,12 +643,40 @@ service cloud.firestore {
         const filterInactiveBadge = document.getElementById('filterInactiveBadge');
         const reportSearchInput = document.getElementById('reportSearchInput');
         const copyReportBtn = document.getElementById('copyReportBtn');
-        const reportMonthSummaryText = document.getElementById('reportMonthSummaryText');
+        const copyReportBtnLabel = document.getElementById('copyReportBtnLabel');
+        const printReportBtn = document.getElementById('printReportBtn');
+
+        const navigateTo = (page, syncMonth = false) => {
+            state.currentPage = page;
+            if (page === 'report' && syncMonth) {
+                state.reportMonth = state.currentMonth;
+            }
+            const targetHash = page === 'report' ? '#relatorios' : '#escala';
+            if (window.location.hash !== targetHash) {
+                history.pushState(null, '', targetHash);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        };
 
         // Render Functions
         const render = () => {
             // Update Header
             currentMonthLabel.textContent = `${months[state.currentMonth]} ${state.year}`;
+
+            if (state.currentPage === 'report') {
+                if (headerMonthSelector) headerMonthSelector.hidden = true;
+                if (backToScheduleBtn) backToScheduleBtn.hidden = false;
+                if (openReportPageBtn) {
+                    openReportPageBtn.className = "bg-yellow-500 text-black font-black px-5 py-3 rounded-2xl flex items-center gap-2 shadow-[0_0_20px_rgba(234,179,8,0.3)] hover:bg-yellow-400 transition-all active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest";
+                }
+            } else {
+                if (headerMonthSelector) headerMonthSelector.hidden = false;
+                if (backToScheduleBtn) backToScheduleBtn.hidden = true;
+                if (openReportPageBtn) {
+                    openReportPageBtn.className = "bg-black text-yellow-500 border border-yellow-500/40 hover:bg-yellow-500 hover:text-black font-black px-5 py-3 rounded-2xl flex items-center gap-2 shadow-[0_0_15px_rgba(234,179,8,0.15)] transition-all active:scale-95 whitespace-nowrap uppercase text-xs tracking-widest";
+                }
+            }
 
             // Update Modal Visibility
             if (state.isModalOpen) {
@@ -638,10 +690,23 @@ service cloud.firestore {
                 loadingState.hidden = false;
                 daysContainer.hidden = true;
                 emptyState.hidden = true;
+                if (reportPage) reportPage.hidden = true;
                 return;
             } else {
                 loadingState.hidden = true;
             }
+
+            if (state.currentPage === 'report') {
+                daysContainer.hidden = true;
+                emptyState.hidden = true;
+                if (reportPage) reportPage.hidden = false;
+                renderReport();
+                renderVolunteersModalList();
+                lucide.createIcons();
+                return;
+            }
+
+            if (reportPage) reportPage.hidden = true;
 
             const days = getDaysForMonth(state.year, state.currentMonth);
             
@@ -752,7 +817,13 @@ service cloud.firestore {
                 });
             }
 
-            // Render Volunteers in Modal
+            renderVolunteersModalList();
+
+            // Initialize Lucide Icons
+            lucide.createIcons();
+        };
+
+        const renderVolunteersModalList = () => {
             volunteersListEl.innerHTML = '';
             if (state.volunteersList.length === 0) {
                 volunteersListEl.innerHTML = '<p class="text-center text-zinc-600 py-12 text-xs font-bold uppercase tracking-widest">Vazio</p>';
@@ -769,23 +840,10 @@ service cloud.firestore {
                     volunteersListEl.appendChild(div);
                 });
             }
-
-            // Render Report Modal
-            renderReport();
-
-            // Initialize Lucide Icons
-            lucide.createIcons();
         };
 
         const renderReport = () => {
-            if (!reportModal) return;
-
-            if (state.isReportModalOpen) {
-                reportModal.hidden = false;
-            } else {
-                reportModal.hidden = true;
-                return;
-            }
+            if (!reportPage) return;
 
             const targetMonth = state.reportMonth;
             const monthName = months[targetMonth];
@@ -793,8 +851,20 @@ service cloud.firestore {
             if (reportMonthSelect) {
                 reportMonthSelect.value = String(targetMonth);
             }
-            if (reportMonthSummaryText) {
-                reportMonthSummaryText.textContent = `${monthName} de ${state.year}`;
+            if (reportPageTitle) {
+                reportPageTitle.textContent = `Relatório de ${monthName} ${state.year}`;
+            }
+
+            if (reportMonthPills) {
+                const shortMonths = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                reportMonthPills.innerHTML = shortMonths.map((label, idx) => {
+                    const isActive = idx === targetMonth;
+                    return `<button type="button" data-report-month="${idx}" class="report-month-pill py-2 px-1 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all ${
+                        isActive
+                            ? 'bg-yellow-500 text-black shadow-[0_0_15px_rgba(234,179,8,0.25)]'
+                            : 'bg-black text-zinc-500 border border-white/5 hover:border-yellow-500/30 hover:text-yellow-500'
+                    }">${label}</button>`;
+                }).join('');
             }
 
             const data = getReportData(targetMonth);
@@ -816,23 +886,23 @@ service cloud.firestore {
             // Tab styles
             if (reportFilterActive) {
                 if (state.reportFilter === 'active') {
-                    reportFilterActive.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
+                    reportFilterActive.className = "flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
                 } else {
-                    reportFilterActive.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
+                    reportFilterActive.className = "flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
                 }
             }
             if (reportFilterAll) {
                 if (state.reportFilter === 'all') {
-                    reportFilterAll.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
+                    reportFilterAll.className = "flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
                 } else {
-                    reportFilterAll.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
+                    reportFilterAll.className = "flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
                 }
             }
             if (reportFilterInactive) {
                 if (state.reportFilter === 'inactive') {
-                    reportFilterInactive.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
+                    reportFilterInactive.className = "flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl bg-yellow-500 text-black transition-all shadow-md";
                 } else {
-                    reportFilterInactive.className = "flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
+                    reportFilterInactive.className = "flex-1 py-3 px-3 text-[11px] font-black uppercase tracking-widest rounded-xl text-zinc-500 hover:text-yellow-500 transition-all";
                 }
             }
 
@@ -868,7 +938,7 @@ service cloud.firestore {
                     msg = `Nenhuma pessoa encontrada com o termo "${search}".`;
                 }
                 reportVolunteersList.innerHTML = `
-                    <div class="text-center py-10 bg-black/40 rounded-2xl border border-dashed border-white/5 space-y-2">
+                    <div class="text-center py-12 bg-black/40 rounded-2xl border border-dashed border-white/5 space-y-2">
                         <i data-lucide="user-x" class="w-8 h-8 text-yellow-500/30 mx-auto"></i>
                         <p class="text-zinc-500 font-bold text-xs uppercase tracking-widest">${msg}</p>
                     </div>
@@ -878,31 +948,33 @@ service cloud.firestore {
                     const div = document.createElement('div');
                     const hasServed = item.count > 0;
 
-                    div.className = `flex items-center justify-between p-4 bg-black rounded-2xl border transition-all ${
+                    div.className = `flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 bg-black rounded-2xl border transition-all ${
                         hasServed ? 'border-white/5 hover:border-yellow-500/30' : 'border-white/5 opacity-60 hover:opacity-100'
                     }`;
 
-                    let detailsPreview = '';
+                    let detailsHtml = '';
                     if (item.details && item.details.length > 0) {
-                        const previewStr = item.details.map(d => `${d.date} (${d.shiftShort})`).join(' • ');
-                        detailsPreview = `<p class="text-[11px] text-zinc-500 font-medium pl-8 truncate max-w-[240px] sm:max-w-md" title="${previewStr}">${previewStr}</p>`;
+                        const badges = item.details.map(d =>
+                            `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-zinc-900 border border-yellow-500/15 text-[11px] font-bold text-zinc-300">${d.date} • ${d.shiftShort}</span>`
+                        ).join('');
+                        detailsHtml = `<div class="flex flex-wrap gap-1.5 pl-9 mt-1">${badges}</div>`;
                     }
 
                     const badgeHtml = hasServed 
-                        ? `<span class="bg-yellow-500 text-black font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl uppercase tracking-wider shadow-[0_0_15px_rgba(234,179,8,0.2)] whitespace-nowrap">${item.count} ${item.count === 1 ? 'vez' : 'vezes'}</span>`
-                        : `<span class="bg-zinc-800 text-zinc-500 font-bold text-xs px-3 py-1.5 rounded-xl uppercase tracking-wider whitespace-nowrap">0 vezes</span>`;
+                        ? `<span class="bg-yellow-500 text-black font-black text-sm px-4 py-1.5 rounded-xl uppercase tracking-wider shadow-[0_0_15px_rgba(234,179,8,0.2)] whitespace-nowrap">${item.count} ${item.count === 1 ? 'vez' : 'vezes'}</span>`
+                        : `<span class="bg-zinc-800 text-zinc-500 font-bold text-xs px-3.5 py-1.5 rounded-xl uppercase tracking-wider whitespace-nowrap">0 vezes</span>`;
 
                     div.innerHTML = `
-                        <div class="flex flex-col gap-1 pr-3 min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg ${hasServed ? 'bg-yellow-500/10 text-yellow-500' : 'bg-zinc-800 text-zinc-600'} flex items-center justify-center text-xs font-black shrink-0">
+                        <div class="flex flex-col gap-1 min-w-0 flex-1">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg ${hasServed ? 'bg-yellow-500/10 text-yellow-500' : 'bg-zinc-800 text-zinc-600'} flex items-center justify-center text-xs font-black shrink-0">
                                     ${index + 1}
                                 </span>
                                 <span class="font-bold ${hasServed ? 'text-yellow-400' : 'text-zinc-400'} text-base uppercase tracking-tight truncate">${item.name}</span>
                             </div>
-                            ${detailsPreview}
+                            ${detailsHtml}
                         </div>
-                        <div class="shrink-0 flex items-center">
+                        <div class="shrink-0 flex items-center self-end sm:self-center">
                             ${badgeHtml}
                         </div>
                     `;
@@ -1150,37 +1222,39 @@ service cloud.firestore {
             render();
         };
 
-        // Report Modal Event Listeners
-        if (openReportModalBtn) {
-            openReportModalBtn.onclick = () => {
-                state.reportMonth = state.currentMonth;
-                state.isReportModalOpen = true;
-                render();
+        // Report Page Event Listeners & Routing
+        if (brandHomeBtn) {
+            brandHomeBtn.onclick = () => {
+                navigateTo('schedule');
             };
         }
 
-        if (closeReportModalBtn) {
-            closeReportModalBtn.onclick = () => {
-                state.isReportModalOpen = false;
-                render();
+        if (backToScheduleBtn) {
+            backToScheduleBtn.onclick = () => {
+                navigateTo('schedule');
             };
         }
 
-        if (closeReportFooterBtn) {
-            closeReportFooterBtn.onclick = () => {
-                state.isReportModalOpen = false;
-                render();
-            };
-        }
-
-        if (reportModal) {
-            reportModal.onclick = (e) => {
-                if (e.target === reportModal) {
-                    state.isReportModalOpen = false;
-                    render();
+        if (openReportPageBtn) {
+            openReportPageBtn.onclick = () => {
+                if (state.currentPage === 'report') {
+                    navigateTo('schedule');
+                } else {
+                    navigateTo('report', true);
                 }
             };
         }
+
+        window.addEventListener('hashchange', () => {
+            const targetPage = window.location.hash === '#relatorios' ? 'report' : 'schedule';
+            if (state.currentPage !== targetPage) {
+                state.currentPage = targetPage;
+                if (targetPage === 'report') {
+                    state.reportMonth = state.currentMonth;
+                }
+                render();
+            }
+        });
 
         if (volunteerModal) {
             volunteerModal.onclick = (e) => {
@@ -1241,6 +1315,12 @@ service cloud.firestore {
             };
         }
 
+        if (printReportBtn) {
+            printReportBtn.onclick = () => {
+                window.print();
+            };
+        }
+
         if (copyReportBtn) {
             copyReportBtn.onclick = () => {
                 const targetMonth = state.reportMonth;
@@ -1265,9 +1345,21 @@ service cloud.firestore {
                 }
 
                 navigator.clipboard.writeText(text).then(() => {
-                    alert(`Relatório de ${monthName} copiado com sucesso!`);
+                    if (copyReportBtnLabel) {
+                        const original = copyReportBtnLabel.textContent;
+                        copyReportBtnLabel.textContent = 'Copiado!';
+                        setTimeout(() => {
+                            copyReportBtnLabel.textContent = original;
+                        }, 2000);
+                    }
                 }).catch(() => {
-                    alert("Não foi possível copiar para a área de transferência.");
+                    if (copyReportBtnLabel) {
+                        const original = copyReportBtnLabel.textContent;
+                        copyReportBtnLabel.textContent = 'Erro ao copiar';
+                        setTimeout(() => {
+                            copyReportBtnLabel.textContent = original;
+                        }, 2000);
+                    }
                 });
             };
         }
@@ -1285,6 +1377,12 @@ service cloud.firestore {
             if (e.target.closest('.remove-volunteer-btn')) {
                 const id = e.target.closest('.remove-volunteer-btn').dataset.id;
                 removeVolunteer(id);
+            } else if (e.target.closest('.report-month-pill')) {
+                const monthIdx = parseInt(e.target.closest('.report-month-pill').dataset.reportMonth, 10);
+                if (!Number.isNaN(monthIdx)) {
+                    state.reportMonth = monthIdx;
+                    render();
+                }
             }
         });
 
