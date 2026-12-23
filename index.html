@@ -466,6 +466,73 @@ service cloud.firestore {
 
             while (date.getMonth() === month) {
                 const dayOfWeek = date.getDay();
+                const dayOfMonth = date.getDate();
+
+                // Ajustes específicos de Dezembro de 2026
+                if (year === 2026 && month === 11) {
+                    if (dayOfMonth === 25) {
+                        days.push({
+                            date: new Date(date),
+                            dayOfWeek,
+                            badgeLabel: 'EVENTO DE NATAL',
+                            shifts: [
+                                {
+                                    type: 'Cantata de Natal às 19:30',
+                                    label: 'EVENTO DE NATAL • CANTATA DE NATAL ÀS 19:30',
+                                    shortLabel: 'Cantata de Natal',
+                                    icon: 'sparkles',
+                                    slots: 2
+                                }
+                            ]
+                        });
+                    } else if (dayOfMonth === 27) {
+                        days.push({
+                            date: new Date(date),
+                            dayOfWeek,
+                            badgeLabel: 'DOMINGO • CULTO ÚNICO',
+                            shifts: [
+                                {
+                                    type: 'Culto Único às 10:30',
+                                    shortLabel: 'Culto Único',
+                                    icon: 'sun',
+                                    slots: 2
+                                }
+                            ]
+                        });
+                    } else if (dayOfMonth === 30) {
+                        // Alterado de 30/12/2026 para 31/12/2026
+                    } else if (dayOfMonth === 31) {
+                        days.push({
+                            date: new Date(date),
+                            dayOfWeek,
+                            badgeLabel: 'QUINTA-FEIRA',
+                            shifts: [
+                                { type: ShiftType.NIGHT, slots: 2 }
+                            ]
+                        });
+                    } else if (dayOfWeek === WeekDay.SUNDAY) {
+                        days.push({
+                            date: new Date(date),
+                            dayOfWeek,
+                            shifts: [
+                                { type: 'Culto Manhã às 10:30', slots: 2 },
+                                { type: 'Culto da Tarde às 17:00', slots: 2 },
+                                { type: 'Culto da Noite às 18:30', slots: 2 }
+                            ]
+                        });
+                    } else if (dayOfWeek === WeekDay.WEDNESDAY) {
+                        days.push({
+                            date: new Date(date),
+                            dayOfWeek,
+                            shifts: [
+                                { type: ShiftType.NIGHT, slots: 2 }
+                            ]
+                        });
+                    }
+
+                    date.setDate(date.getDate() + 1);
+                    continue;
+                }
 
                 if (dayOfWeek === WeekDay.SUNDAY) {
                     days.push({
@@ -496,7 +563,9 @@ service cloud.firestore {
         const getSlotId = (date, shift, index) => {
             const dateStr = date.toISOString().split('T')[0];
             let shiftKey = 'night';
-            if (shift.includes('Manhã') || shift === 'Manhã') {
+            if (shift.includes('Cantata')) {
+                shiftKey = 'cantata';
+            } else if (shift.includes('Manhã') || shift.includes('Único') || shift === 'Manhã') {
                 shiftKey = 'morning';
             } else if (shift.includes('Tarde')) {
                 shiftKey = 'afternoon';
@@ -536,10 +605,14 @@ service cloud.firestore {
                 });
 
                 day.shifts.forEach(shift => {
-                    let shiftShort = 'Noite';
-                    if (shift.type.includes('Manhã') || shift.type === 'Manhã') shiftShort = 'Manhã';
-                    else if (shift.type.includes('Tarde')) shiftShort = 'Tarde';
-                    else if (shift.type.includes('Noite') || shift.type === 'Noite') shiftShort = 'Noite';
+                    let shiftShort = shift.shortLabel || 'Noite';
+                    if (!shift.shortLabel) {
+                        if (shift.type.includes('Cantata')) shiftShort = 'Cantata de Natal';
+                        else if (shift.type.includes('Único')) shiftShort = 'Culto Único';
+                        else if (shift.type.includes('Manhã') || shift.type === 'Manhã') shiftShort = 'Manhã';
+                        else if (shift.type.includes('Tarde')) shiftShort = 'Tarde';
+                        else if (shift.type.includes('Noite') || shift.type === 'Noite') shiftShort = 'Noite';
+                    }
 
                     for (let i = 0; i < shift.slots; i++) {
                         const slotId = getSlotId(day.date, shift.type, i);
@@ -580,7 +653,8 @@ service cloud.firestore {
                     const parts = slotId.split('-');
                     const dayPart = parts[2] || '';
                     let shiftShort = 'Culto';
-                    if (slotId.includes('morning')) shiftShort = 'Manhã';
+                    if (slotId.includes('cantata')) shiftShort = 'Cantata de Natal';
+                    else if (slotId.includes('morning')) shiftShort = 'Manhã';
                     else if (slotId.includes('afternoon')) shiftShort = 'Tarde';
                     else if (slotId.includes('night')) shiftShort = 'Noite';
 
@@ -738,15 +812,20 @@ service cloud.firestore {
                     
                     let shiftsHtml = '';
                     day.shifts.forEach((shift) => {
-                        let shiftIcon = 'moon';
-                        if (shift.type.includes('Manhã') || shift.type === 'Manhã') {
-                            shiftIcon = 'sun';
-                        } else if (shift.type.includes('Tarde')) {
-                            shiftIcon = 'sunset';
-                        } else if (shift.type.includes('Noite') || shift.type === 'Noite') {
-                            shiftIcon = 'moon';
+                        let shiftIcon = shift.icon || 'moon';
+                        if (!shift.icon) {
+                            if (shift.type.includes('Cantata')) {
+                                shiftIcon = 'sparkles';
+                            } else if (shift.type.includes('Manhã') || shift.type.includes('Único') || shift.type === 'Manhã') {
+                                shiftIcon = 'sun';
+                            } else if (shift.type.includes('Tarde')) {
+                                shiftIcon = 'sunset';
+                            } else if (shift.type.includes('Noite') || shift.type === 'Noite') {
+                                shiftIcon = 'moon';
+                            }
                         }
                         const shiftColor = "text-yellow-500/80";
+                        const shiftHeading = shift.label || `TURNO ${shift.type}`;
 
                         let slotsHtml = '';
                         for (let i = 0; i < shift.slots; i++) {
@@ -781,7 +860,7 @@ service cloud.firestore {
                             <div class="space-y-6">
                                 <div class="flex items-center gap-3 text-sm font-black uppercase tracking-[0.3em] ${shiftColor} opacity-60">
                                     <i data-lucide="${shiftIcon}" class="w-4 h-4"></i>
-                                    TURNO ${shift.type}
+                                    ${shiftHeading}
                                 </div>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     ${slotsHtml}
@@ -789,6 +868,8 @@ service cloud.firestore {
                             </div>
                         `;
                     });
+
+                    const dayBadge = day.badgeLabel || weekdayName.toUpperCase();
 
                     dayCard.innerHTML = `
                         <div class="px-8 py-7 flex items-center justify-between ${headerBg} border-b border-white/5">
@@ -805,7 +886,7 @@ service cloud.firestore {
                             </div>
                             <div class="hidden sm:block">
                                 <span class="text-xs font-black uppercase px-4 py-2 rounded-xl border ${badgeClass} tracking-widest">
-                                    ${isSunday ? 'DOMINGO' : 'QUARTA-FEIRA'}
+                                    ${dayBadge}
                                 </span>
                             </div>
                         </div>
